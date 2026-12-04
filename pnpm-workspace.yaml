@@ -30,6 +30,7 @@ allowBuilds:
   core-js-pure: false
   postman-code-generators: false
   unrs-resolver: false
+  nx: true
 overrides:
   canvas: 3.2.3
   sharp: ^0.35.3
@@ -77,3 +78,14 @@ minimumReleaseAgeExclude:
   - '@futo-org/*'
   - '@immich/nestjs-standard-schema@0.1.0'
   - '@immich/walkrs@0.0.17'
+  - '@nx/nx-darwin-arm64@24.1.1'
+  - '@nx/nx-darwin-x64@24.1.1'
+  - '@nx/nx-freebsd-x64@24.1.1'
+  - '@nx/nx-linux-arm-gnueabihf@24.1.1'
+  - '@nx/nx-linux-arm64-gnu@24.1.1'
+  - '@nx/nx-linux-arm64-musl@24.1.1'
+  - '@nx/nx-linux-x64-gnu@24.1.1'
+  - '@nx/nx-linux-x64-musl@24.1.1'
+  - '@nx/nx-win32-arm64-msvc@24.1.1'
+  - '@nx/nx-win32-x64-msvc@24.1.1'
+  - nx@24.1.1

@@ -29,3 +29,9 @@ vite.config.js.timestamp-*
 *.tsbuildinfo
 *.tsbuildInfo
 misc/release/notes.md
+
+
+
+.nx/cache
+.nx/workspace-data
+.nx/migrate-runs
