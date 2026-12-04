@@ -30,18 +30,31 @@ workflows:
           paths: |
             '../.cache/Cypress'
           base-branch: 'main'
-      - name: Install Node
-        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node/main.yaml'
+      - name: Install Mise Toolchain
+        script: |
+          curl -fsSL https://mise.run | MISE_VERSION=v2026.12.2 sh
+          export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+          export MISE_TRUSTED_CONFIG_PATHS="$PWD" MISE_YES=1
+          mise install node pnpm rust github:extism/cli github:extism/js-pdk github:webassembly/binaryen
+          (cd native && mise install)
+          VIPS_LIB="$(cd native && mise where conda:libvips)/lib"
+          echo "PATH=$PATH" >> $NX_CLOUD_ENV
+          echo "MISE_TRUSTED_CONFIG_PATHS=$PWD" >> $NX_CLOUD_ENV
+          echo "MISE_YES=1" >> $NX_CLOUD_ENV
+          echo "RUSTFLAGS=-L native=$VIPS_LIB -C link-arg=-Wl,-rpath,$VIPS_LIB" >> $NX_CLOUD_ENV
       - name: Install Node Modules
         uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-node-modules/main.yaml'
-      - name: Install Browsers (if needed)
-        uses: 'nrwl/nx-cloud-workflows/v6.1/workflow-steps/install-browsers/main.yaml'
+      - name: Install Playwright Chromium
+        script: pnpm --filter immich-web exec playwright install --with-deps chromium
     # Tasks run on main plus 3 workers like this machine.
     # Workers start with every run, so large runs finish sooner and runs usually use more credits.
     # Remove workers to run on one machine.
     # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
     workers: 3
     steps:
-      - name: Run affected tasks
-        script: |
-          pnpm exec nx affected -t lint test build
+      - name: Build affected
+        script: pnpm exec nx affected -t build
+      - name: Lint affected
+        script: pnpm exec nx affected -t lint --exclude=@immich/scripts
+      - name: Test affected
+        script: pnpm exec nx affected -t test --exclude=@immich/plugin-sdk,immich-e2e

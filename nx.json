@@ -8,7 +8,15 @@
       "cache": true
     },
     "lint": {
+      "dependsOn": [
+        "^build"
+      ],
       "cache": true
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
     },
     "check": {
       "cache": true
